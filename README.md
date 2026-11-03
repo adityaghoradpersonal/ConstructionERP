@@ -1,6 +1,6 @@
 <div align="center">
 
-# Fork of OpenConstructionERP
+# OpenConstructionERP
 
 ### A leading open-source workspace for construction project management
 

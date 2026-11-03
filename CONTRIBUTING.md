@@ -1,36 +1,4 @@
-# Contributing to OpenConstructionERP
-
-Thank you for your interest. OpenConstructionERP is an open-source platform for
-construction cost estimation, and the work that comes in from outside genuinely shapes
-what gets built. Read the next section before you write any code, because the route in
-is not the one most projects use.
-
-## How contributions work here
-
-This project does not accept external pull requests. Not for a module, not for a one
-line typo fix, not from anyone outside the core team. Pull requests are not merged, not
-checked out and not copied from, and the same goes for patches, forks and dependency
-changes proposed from outside. That is a supply chain decision and it applies uniformly,
-so it says nothing about the quality of your work.
-
-We say it here, first, because the alternative is that you build something and find out
-afterwards.
-
-What is wanted, and what the team acts on, is the part that is harder to write than the
-code. An issue with enough detail to act on. A specification of behaviour that is wrong
-or missing for your market, naming the standard or regulation it should follow. A
-reproduction: what you did, what happened, what should have happened instead. A report
-from adapting the platform to a national market, saying what you had to touch and what
-was not there. If you can describe the correct behaviour precisely, that is the
-contribution, and the team writes the implementation from scratch and credits the person
-who specified it.
-
-If you are running the platform on your own fork, that is what the AGPL-3.0 licence is
-for and you owe nobody a pull request. Send the findings instead. They travel further
-than a diff does.
-
-[DEVELOPING.md](DEVELOPING.md) is the guide to working on the codebase itself, including
-how to brief an AI coding assistant on it.
+# Working with OpenConstructionERP
 
 ## Quick Start
 
@@ -164,28 +132,3 @@ Two things that are **not** part of a module directory, despite what you might e
 See existing modules (`boq`, `costs`, `projects`) for reference implementations, and
 [the module development quickstart](docs/module-development/quickstart.md) for the
 file-by-file walkthrough.
-
-## Reporting Issues
-
-- Use [GitHub Issues](https://github.com/datadrivenconstruction/OpenConstructionERP/issues)
-- Include: version, steps to reproduce, expected vs actual behavior
-- For security issues, see [SECURITY.md](SECURITY.md)
-
-## Licensing
-
-OpenConstructionERP is dual licensed, AGPL-3.0 for the community edition and a
-commercial licence for enterprise use. Because code is written by the core team rather
-than merged from outside, there is no contributor licence agreement to sign and no bot
-that will ask you for one.
-
-Specifications, issue text and reproductions that you send in may be used to build the
-corresponding feature, which then ships under both licences like everything else. If
-that matters for something you are about to send, say so and we will talk it through
-first.
-
-## Questions?
-
-- Open a [Discussion](https://github.com/datadrivenconstruction/OpenConstructionERP/discussions)
-- Join our community chat (coming soon)
-
-Thank you for helping make construction cost estimation open and accessible!

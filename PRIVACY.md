@@ -190,13 +190,6 @@ Material changes to this policy are announced via the release notes and,
 for registered users on the DDC-operated instance, via email at least 30
 days before taking effect.
 
-## 10. Contact
-
-- **Data controller (DDC instance):** DataDrivenConstruction, Artem Boiko
-- **Email:** info@datadrivenconstruction.io
-- **Supervisory authority:** the data-protection authority in your EU
-  member state; for users in the UK, the Information Commissioner's
-  Office (ICO).
 
 ---
 
