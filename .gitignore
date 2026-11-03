@@ -1,3 +1,6 @@
+# Ignore on Aditya's Machine
+ai/
+
 # Python
 __pycache__/
 *.py[cod]
