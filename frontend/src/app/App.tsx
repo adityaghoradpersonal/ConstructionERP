@@ -580,9 +580,6 @@ const SettingsPage = lazy(() =>
 const ModulesPage = lazy(() =>
   import('@/features/modules/ModulesPage').then((m) => ({ default: m.ModulesPage }))
 );
-const ModuleDeveloperGuide = lazy(() =>
-  import('@/features/modules/ModuleDeveloperGuide').then((m) => ({ default: m.ModuleDeveloperGuide }))
-);
 const AssembliesPage = lazy(() =>
   import('@/features/assemblies/AssembliesPage').then((m) => ({ default: m.AssembliesPage }))
 );
@@ -694,11 +691,6 @@ const CasesPage = lazy(() =>
 // The case editor, split from the hub: most readers never author one.
 const CaseEditorPage = lazy(() =>
   import('@/features/cases').then((m) => ({ default: m.CaseEditorPage }))
-);
-// Inside track - backers-only early-look panel (donation perk). Lazy so the
-// changelog it reuses does not weigh down the boot bundle.
-const InsidePage = lazy(() =>
-  import('@/features/inside').then((m) => ({ default: m.InsidePage }))
 );
 
 // CPMView is keyed by the schedule it analyses, so the route reads :id and
@@ -1383,7 +1375,7 @@ export default function App() {
         {/* Legacy redirect — moved 2026-05-23 from PropDev settings; now to Governance. */}
         <Route path="/property-dev/settings/validation-rules" element={<Navigate to="/governance?tab=validation" replace />} />
         <Route path="/modules" element={<P title="Modules"><ModulesPage /></P>} />
-        <Route path="/modules/developer-guide" element={<P title="Module Developer Guide"><ModuleDeveloperGuide /></P>} />
+        <Route path="/modules/developer-guide" element={<Navigate to="/modules" replace />} />
 
         <Route path="/setup/databases" element={<P title="Databases & Resources"><DatabaseSetupPage /></P>} />
         <Route path="/settings" element={<P title="Settings"><SettingsPage /></P>} />
@@ -1404,7 +1396,7 @@ export default function App() {
             recent releases (reused from the /about changelog) + a short
             coming-next list. Gated client-side by a supporter access code
             remembered in localStorage; never gates the AGPL code itself. */}
-        <Route path="/inside" element={<P title="Inside track"><InsidePage /></P>} />
+        <Route path="/inside" element={<Navigate to="/dashboard" replace />} />
         <Route path="/project-intelligence" element={<P title="Project Intelligence"><ProjectIntelligencePage /></P>} />
         {/* Architecture Map — internal tool, admin-only. Surfaces module
             dependency graph + DDC integrity audit; not for day-to-day use. */}

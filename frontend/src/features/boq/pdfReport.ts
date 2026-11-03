@@ -630,9 +630,9 @@ export function generateBOQPdf(rawOptions: PdfReportOptions): void {
   doc.setProperties({
     title: options.projectName || 'BOQ Report',
     subject: 'Bill of Quantities',
-    author: 'OpenConstructionERP - DataDrivenConstruction',
-    creator: 'DDC-CWICR-OE/1.5',
-    keywords: 'BOQ, OpenConstructionERP, DDC, CWICR',
+    author: 'OpenConstructionERP',
+    creator: 'OpenConstructionERP',
+    keywords: 'BOQ, OpenConstructionERP',
   });
 
   // ── 1. Cover page ──────────────────────────────────────────────────────

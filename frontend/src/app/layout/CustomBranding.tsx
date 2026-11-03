@@ -104,15 +104,9 @@ export function CustomBranding({ iconified }: CustomBrandingProps) {
       );
     }
     return (
-      <a
-        href="https://openconstructionerp.com/?utm_source=app"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="hover:opacity-80 transition-opacity"
-        title="OpenConstructionERP"
-      >
+      <span className="hover:opacity-80 transition-opacity" title="OpenConstructionERP">
         <Logo size="sm" />
-      </a>
+      </span>
     );
   }
 
@@ -175,13 +169,7 @@ export function CustomBranding({ iconified }: CustomBrandingProps) {
               </span>
             </button>
           ) : (
-            <a
-              href="https://openconstructionerp.com/?utm_source=app"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-1 hover:opacity-80 transition-opacity"
-              title="OpenConstructionERP"
-            >
+            <span className="flex items-center gap-1 hover:opacity-80 transition-opacity" title="OpenConstructionERP">
               {/* Compact wordmark — 13px text + smaller gap to fit
                   the 248px sidebar minus the 32px edit button without
                   visual crowding. Standard LogoWithText size="xs" used
@@ -197,7 +185,7 @@ export function CustomBranding({ iconified }: CustomBrandingProps) {
                 Open<span className="text-oe-blue">Construction</span>
                 <span className="text-content-quaternary">ERP</span>
               </span>
-            </a>
+            </span>
           )}
         </div>
 

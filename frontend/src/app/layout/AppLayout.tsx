@@ -15,7 +15,6 @@ import { GlobalUploadIndicator } from '@/shared/ui/GlobalUploadIndicator';
 import { DwgUploadIndicator } from '@/shared/ui/DwgUploadIndicator';
 import { GlobalCatalogueInstallIndicator } from '@/shared/ui/GlobalCatalogueInstallIndicator';
 import { DemoBanner } from '@/shared/ui/DemoBanner';
-import { ReviewPromptCard } from '@/shared/ui/ReviewPromptCard';
 import { FloatingChatButton } from '@/features/erp-chat/FloatingChatButton';
 import { FloatingChatPanel } from '@/features/erp-chat/FloatingChatPanel';
 import {
@@ -198,7 +197,6 @@ export function AppLayout({ title, children }: AppLayoutProps) {
           instead of by a route blocklist that would rot. AppLayout remounts
           per route, which is harmless because every piece of state the card
           needs lives in useReviewPromptStore, not in the component. */}
-      <ReviewPromptCard />
 
       {/* Global onboarding tour (ProductTour) mounts once at App.tsx
           top level — moving it out of here was the fix for

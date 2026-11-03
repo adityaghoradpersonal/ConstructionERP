@@ -52,7 +52,6 @@ import { PageHeader } from '@/shared/ui/PageHeader';
 import { settingsGuide } from './settingsGuide';
 import { useTabKeyboardNav } from '@/shared/hooks/useTabKeyboardNav';
 import { DashboardLayoutManager } from '@/features/dashboard/DashboardLayoutManager';
-import { UpdateNotification } from '@/shared/ui/UpdateChecker';
 import { apiGet, apiPatch, apiPost, apiPut, apiDelete } from '@/shared/lib/api';
 import { SUPPORTED_LANGUAGES } from '@/app/i18n';
 import { useAuthStore } from '@/stores/useAuthStore';
@@ -1455,15 +1454,6 @@ export function SettingsPage() {
 
   return (
     <div className="space-y-5 animate-fade-in">
-      {/* Update notification — surfaced in Settings so users see new
-          versions even if they dismissed the sidebar widget for the session.
-          Rendered FIRST so that when UpdateNotification returns null (the
-          common no-update case) it is the leading space-y child and reserves
-          no phantom margin (audit: settings-top). Full-bleed when shown. */}
-      <div className="-mx-4 sm:-mx-7 empty:hidden">
-        <UpdateNotification forceShow hideDismiss />
-      </div>
-
       <Breadcrumb items={[{ label: t('nav.settings', 'Settings') }]} />
 
       {/* Page header */}
@@ -2097,9 +2087,6 @@ interface ConverterStatusResponse {
   ttl_seconds: number;
 }
 
-const DDC_REPO_URL =
-  'https://github.com/datadrivenconstruction/cad2data-Revit-IFC-DWG-DGN-pipeline-with-conversion-validation-qto';
-
 function formatBytes(n: number | null): string {
   if (n === null || n === undefined) return '—';
   if (n < 1024) return `${n} B`;
@@ -2145,30 +2132,6 @@ function ConverterStatusPanel() {
         }
       />
       <CardContent>
-        <div className="mb-4 flex items-center justify-between gap-3 rounded-lg border border-border-light bg-surface-secondary/40 px-3.5 py-2.5">
-          <div className="min-w-0">
-            <p className="text-xs font-semibold text-content-primary">
-              {t('settings.converters_source_title', {
-                defaultValue: 'Source repository',
-              })}
-            </p>
-            <p className="text-2xs text-content-tertiary">
-              {t('settings.converters_source_desc', {
-                defaultValue:
-                  'Open-source converters for Revit® (RVT), IFC, DWG and DGN, maintained by DataDrivenConstruction.',
-              })}
-            </p>
-          </div>
-          <a
-            href={DDC_REPO_URL}
-            target="_blank"
-            rel="noreferrer noopener"
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-oe-blue/30 bg-oe-blue/[0.04] px-2.5 py-1.5 text-xs font-medium text-oe-blue hover:bg-oe-blue/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-oe-blue"
-          >
-            <ExternalLink size={12} />
-            {t('settings.converters_open_repo', { defaultValue: 'GitHub repo' })}
-          </a>
-        </div>
 
         {isLoading && (
           <div className="space-y-2">

@@ -504,13 +504,13 @@ export async function buildBOQWorkbookBuffer(options: ExportOptions): Promise<Ar
   // Lazy-load ExcelJS; ~1MB module that we never want in the main bundle.
   const ExcelJS = (await import('exceljs')).default;
   const wb = new ExcelJS.Workbook();
-  wb.creator = 'OpenConstructionERP - DataDrivenConstruction';
-  wb.company = 'DataDrivenConstruction (DDC)';
+  wb.creator = 'OpenConstructionERP';
+  wb.company = 'OpenConstructionERP';
   wb.created = new Date();
   // ExcelJS exposes only a small set of standard properties; stuff the
   // application identity into `keywords` so the marker survives a
   // round-trip via `xlsx`-compatible readers.
-  wb.keywords = 'DDC-CWICR-OE/1.5';
+  wb.keywords = 'BOQ, OpenConstructionERP';
 
   // ── BOQ sheet ─────────────────────────────────────────────────────────
   const boqSheet = wb.addWorksheet('BOQ');

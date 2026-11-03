@@ -4,7 +4,7 @@ import { useState, useRef, useEffect, useCallback, useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Search, ChevronDown, ChevronRight, LogOut, User, Settings, Menu, MessageSquarePlus, FolderOpen, CheckCircle2, XCircle, Bug, BookOpen, Loader2, Upload, HelpCircle, GraduationCap, Mail, ExternalLink, Github, Sun, Moon, Monitor, Globe } from 'lucide-react';
+import { Search, ChevronDown, ChevronRight, LogOut, User, Settings, Menu, MessageSquarePlus, FolderOpen, CheckCircle2, XCircle, Bug, Loader2, Upload, HelpCircle, GraduationCap, ExternalLink, Github, Sun, Moon, Monitor, Globe } from 'lucide-react';
 import clsx from 'clsx';
 import { SUPPORTED_LANGUAGES, getLanguageByCode, changeLanguage } from '../i18n';
 import { useAuthStore } from '@/stores/useAuthStore';
@@ -28,8 +28,6 @@ import { APP_VERSION, APP_BUILD_FINGERPRINT } from '@/shared/lib/version';
 import { useToastStore } from '@/stores/useToastStore';
 import { useI18nReady } from '@/shared/lib/useI18nReady';
 import { isTauri, openAppInBrowser, openLink } from '@/shared/lib/desktop';
-import { SupportUsButton } from './SupportUsButton';
-import { SubscribeButton } from './SubscribeButton';
 import { ProjectJourneyButton } from './ProjectJourney';
 import { getRouteIcon } from './routeIcons';
 import { isModuleI18nKey } from '@/modules/_i18n';
@@ -516,8 +514,6 @@ export function Header({ title, onMenuClick }: HeaderProps) {
             platform was missing one, so it lives here rather than in the
             sidebar. Renders nothing for anyone who may not install one. */}
         <ModuleBuilderButton />
-        <SupportUsButton />
-        <SubscribeButton />
         <BugReportMenu />
         <HelpMenu />
 
@@ -758,34 +754,14 @@ export function BugReportMenu() {
     requiresDescription: boolean;
   };
 
+  // External support channels are intentionally unavailable in the local demo.
+  // Keep their report builders above for diagnostics compatibility, while only
+  // exposing the local log export.
+  void handleGithub;
+  void handleEmail;
+  void handleFeedbackForm;
+
   const channels: Channel[] = [
-    {
-      icon: Github,
-      iconColor: 'text-content-primary',
-      // Labelled "Report a bug (with logs)" so the primary action people knew
-      // from the Help menu lives here, in the dedicated bug menu. It opens a
-      // GitHub issue pre-filled with the last error and environment.
-      title: t('app.report_bug', { defaultValue: 'Report a bug (with logs)' }),
-      desc: t('bug.channel_github_desc', { defaultValue: 'Pre-filled with the last error and environment. Public.' }),
-      onClick: handleGithub,
-      requiresDescription: true,
-    },
-    {
-      icon: Mail,
-      iconColor: 'text-oe-blue',
-      title: t('bug.channel_email', { defaultValue: 'Email the team' }),
-      desc: t('bug.channel_email_desc', { defaultValue: 'Opens your mail client with the report attached.' }),
-      onClick: handleEmail,
-      requiresDescription: true,
-    },
-    {
-      icon: MessageSquarePlus,
-      iconColor: 'text-emerald-500',
-      title: t('bug.channel_form', { defaultValue: 'Web feedback form' }),
-      desc: t('bug.channel_form_desc', { defaultValue: 'Richer fields and screenshots on openconstructionerp.com.' }),
-      onClick: handleFeedbackForm,
-      requiresDescription: false,
-    },
     {
       icon: Upload,
       iconColor: 'text-violet-500',
@@ -1064,33 +1040,6 @@ function HelpMenu() {
           </button>
           <div className="my-1 border-t border-border-light" role="separator" />
 
-          {/* External resources. Documentation points at the official docs
-              site so users land on the maintained guides, not the raw repo. */}
-          <a
-            role="menuitem"
-            href="https://openconstructionerp.com/docs"
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => setOpen(false)}
-            className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-content-primary hover:bg-surface-secondary transition-colors"
-          >
-            <BookOpen size={14} className="text-content-tertiary shrink-0" />
-            <span className="flex-1">{t('nav.docs', { defaultValue: 'Documentation' })}</span>
-            <ExternalLink size={11} className="text-content-quaternary shrink-0" />
-          </a>
-          <a
-            role="menuitem"
-            href="https://github.com/datadrivenconstruction/OpenConstructionERP"
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => setOpen(false)}
-            className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-content-primary hover:bg-surface-secondary transition-colors"
-          >
-            <Github size={14} className="text-content-tertiary shrink-0" />
-            <span className="flex-1">{t('nav.github', { defaultValue: 'GitHub repository' })}</span>
-            <ExternalLink size={11} className="text-content-quaternary shrink-0" />
-          </a>
-
           {/* Desktop only: open the same app in the user's normal web browser.
               The app window stays open; this just gives people who prefer
               browser tabs the local address in one click. */}
@@ -1139,15 +1088,6 @@ function HelpMenu() {
               the web form, an email channel and a log download. Keeping those
               flows out of here leaves Help for docs and general feedback and
               gives bug reporting a single, obvious home. */}
-          <a
-            role="menuitem"
-            href="mailto:info@datadrivenconstruction.io?subject=OpenConstructionERP%20Issue%20Report"
-            onClick={() => setOpen(false)}
-            className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-content-primary hover:bg-surface-secondary transition-colors"
-          >
-            <Mail size={14} className="text-content-tertiary shrink-0" />
-            <span>{t('header.email_issues', { defaultValue: 'Email the team' })}</span>
-          </a>
         </div>
       )}
     </div>
