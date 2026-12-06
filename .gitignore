@@ -1,6 +1,7 @@
 # Ignore on Aditya's Machine
 ai/
 OPENCONSTRUCTIONERP_FINAL_WHITEWASH_AUDIT.md
+FRONTEND_CHANGE_GUIDELINES.md
 
 # Python
 __pycache__/

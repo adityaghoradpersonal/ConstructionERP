@@ -18,4 +18,8 @@ The frontend gate is `npm run build`, which is `tsc -b` and a bundle. It is not 
 
 A remote pipeline run that went green is not evidence about the tree in front of you. The check you run locally before pushing is the one that catches anything.
 
+## Frontend Modification Guidelines
 
+Before making frontend changes, read `FRONTEND_CHANGE_GUIDELINES.md` in the repository root.
+
+These guidelines define the user's general approach to frontend modifications. Follow them for every frontend task. The user's current prompt defines the specific changes requested.

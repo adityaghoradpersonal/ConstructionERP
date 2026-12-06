@@ -11,10 +11,8 @@ import { useAuthStore } from '@/stores/useAuthStore';
 import { useUploadQueueStore } from '@/stores/useUploadQueueStore';
 import { useProjectContextStore } from '@/stores/useProjectContextStore';
 import { useThemeStore } from '@/stores/useThemeStore';
-import { ActivePackChip, CountryFlag, ModuleInfoButton, PartnerLogoBadge } from '@/shared/ui';
-import { usePartnerPack } from '@/shared/hooks/usePartnerPack';
+import { CountryFlag, ModuleInfoButton } from '@/shared/ui';
 import { NotificationBell } from '@/shared/ui/NotificationBell';
-import { HeaderNewsButton } from '@/shared/ui/HeaderNewsButton';
 import { ModuleBuilderButton } from '@/features/module-builder';
 import { apiGet } from '@/shared/lib/api';
 import { copyToClipboard } from '@/shared/lib/browser';
@@ -320,20 +318,6 @@ export function Header({ title, onMenuClick }: HeaderProps) {
   // returned version number is unused — its role is to invalidate the
   // memoization React applies to this render.
   useI18nReady();
-  // A partner pack drives the centered co-brand chip only. The secondary
-  // header actions (search, Support, Subscribe) keep their full labelled
-  // form whether or not a pack is active, so the top bar looks the same for
-  // every operator. The chip sits in a flex-1 column that yields space, so it
-  // never has to push the action buttons into icon-only mode to fit.
-  // The co-brand strip is a partner's mark, so it belongs to a partner pack and
-  // to nothing else. Measured against the packs this deployment ships: fourteen
-  // country, four industry, zero partner - so on a stock install the header now
-  // carries the pack readout and no co-brand, which is the intent rather than a
-  // regression. The readout itself is `ActivePackChip` and is deliberately not
-  // this component; see the note there on why a dismissible badge cannot be the
-  // answer to "which pack am I on".
-  const packData = usePartnerPack().data;
-  const showCoBrand = packData?.active === true && packData.manifest?.type === 'partner';
   const location = useLocation();
   const translatedTitle = title
     ? t(resolvePageTitleKey(title) ?? title, { defaultValue: title })
@@ -426,22 +410,10 @@ export function Header({ title, onMenuClick }: HeaderProps) {
         <ModuleInfoButton />
       </div>
 
-      {/* ── Partner co-brand chip (center column) ───────────────────────
-          Sits in a flexible column between the workspace zone (left) and the
-          action cluster (right), centered within the clear space. The
-          header's true midpoint is occupied by the search box and action
-          buttons, so a chip pinned to the exact center lands on top of the
-          search field (the "slides under search" bug). Centering it in the
-          open gap keeps it fully visible and collision-free at every width,
-          which is what an absolute overlay cannot guarantee on a busy header.
-          Shown lg+; min-w-0 lets the column yield space instead of pushing
-          the zones, and the chip's own name truncation keeps it from
-          overflowing. Below lg the co-brand still shows in the dashboard
-          banner. */}
-      <div className="hidden lg:flex flex-1 min-w-0 items-center justify-center gap-2 px-2">
-        <ActivePackChip />
-        {showCoBrand && <PartnerLogoBadge variant="nav" />}
-      </div>
+      {/* Flexible center spacer between the workspace zone (left) and the
+          action cluster (right). Kept empty so those two zones stay in their
+          current positions; collapsing it would shift the header layout. */}
+      <div className="hidden lg:flex flex-1 min-w-0 items-center justify-center gap-2 px-2" />
 
       {/* Right side — three zones separated by hairline dividers.
           Zone 2: Search · Zone 3: Notifications + Help · Zone 4: Account
@@ -503,18 +475,15 @@ export function Header({ title, onMenuClick }: HeaderProps) {
         {/* Hairline divider between Zone 2 and Zone 3. */}
         <div className="hidden sm:block h-4 w-px bg-border-light/70" aria-hidden />
 
-        {/* ── Zone 3 (Notifications + Subscribe + Bug + Help) ──────
-            Order: NotificationBell · What's new · SupportUs · Subscribe · BugReport · Help.
+        {/* ── Zone 3 (Notifications + Help) ────────────────────────
+            Order: NotificationBell · SupportUs · Subscribe · Help.
             The "ask the user for something" CTAs (Support / Subscribe) stay
-            adjacent; Bug + Help sit on the right edge so a user filing a
-            report doesn't have to scan past the marketing CTAs. */}
+            adjacent; Help sits on the right edge. */}
         <NotificationBell />
-        <HeaderNewsButton />
         {/* Building a module is something you do from wherever you noticed the
             platform was missing one, so it lives here rather than in the
             sidebar. Renders nothing for anyone who may not install one. */}
         <ModuleBuilderButton />
-        <BugReportMenu />
         <HelpMenu />
 
         {/* Hairline divider between Zone 3 and Zone 4. */}
