@@ -44,7 +44,7 @@ import {
   ChevronUp,
   MapPin,
 } from 'lucide-react';
-import { Card, CardHeader, CardContent, Button, Badge, Skeleton, ActivityFeed as CrossModuleActivityFeed, EmptyState, ModuleHelpButton, ModuleGuideButton, PartnerLogoBadge } from '@/shared/ui';
+import { Card, CardHeader, CardContent, Button, Badge, Skeleton, ActivityFeed as CrossModuleActivityFeed, EmptyState, ModuleHelpButton, ModuleGuideButton } from '@/shared/ui';
 import { dashboardGuide } from './dashboardGuide';
 import { pricedPositions, type PositionCounts } from './pricedPositions';
 import { MultiCurrencyTotal } from '@/shared/ui/MultiCurrencyTotal';
@@ -2628,10 +2628,6 @@ function DashboardPageInner() {
     // takes its own unscoped read, because it is the portfolio panel.
     <DashboardRollupProvider projectIds={scopeProjectIds}>
     <div className="space-y-5 animate-fade-in">
-      {/* Partner co-brand strip - only renders when a partner pack is
-          active (env OE_PARTNER_PACK or first installed). Dismissable
-          per session; reappears on next browser launch. */}
-      <PartnerLogoBadge variant="dashboard" />
       {/* ─── 1. Hero · row A - greeting + primary actions ────────────────
           Compressed from the previous 6-row hero (audit 2026-05-11): the
           greeting and the 3 CTAs share a single line on desktop; row B
@@ -2812,7 +2808,12 @@ function DashboardPageInner() {
           nothing (same behaviour as when they were inline). ──────────── */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-6 lg:grid-flow-row-dense">
         {resolvedWidgets.map((id) => {
-          if (widgetHidden.includes(id)) return null;
+          if (
+            widgetHidden.includes(id) ||
+            id === 'cases_learn' ||
+            id === 'regional_pack' ||
+            id === 'cases_market'
+          ) return null;
           const node = widgetNodes[id];
           if (!node) return null;
           const span = widgetSpans[id] ?? DASHBOARD_WIDGET_BY_ID[id]?.defaultSpan ?? 6;
