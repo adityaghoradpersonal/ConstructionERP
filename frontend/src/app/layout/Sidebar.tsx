@@ -57,9 +57,7 @@ import { getIntlLocale } from '@/shared/lib/formatters';
 
 
 
-/** An admin-grid tile. Extends NavItem with an optional `onClick`: when set,
- *  the tile runs that action in place instead of navigating to `to`. Used for
- *  the "Edit menu" tile, whose `to` is a non-routable sentinel. */
+/** An admin-grid tile can carry an `onClick` action instead of navigating. */
 type AdminGridItem = NavItem & { onClick?: () => void };
 
 
@@ -85,14 +83,62 @@ type AdminGridItem = NavItem & { onClick?: () => void };
 // Audit Log used to sit here as a role-gated tile. It moved into Settings
 // (Settings -> Audit log, Manager+ only) so the admin grid stays short and
 // the security surfaces live together under Settings. Its route
-// (`/admin/audit-log`) stays live for deep links. The slot it vacated now
-// holds the "Edit menu" action tile (see `editMenuGridItem` below), which
-// opens the sidebar customiser in place.
+// (`/admin/audit-log`) stays live for deep links.
 const adminGridItems: NavItem[] = [
   { labelKey: 'sidebar.admin_grid.settings', to: '/settings', icon: Settings },
   { labelKey: 'sidebar.admin_grid.users', to: '/users', icon: Users },
   { labelKey: 'sidebar.admin_grid.about', to: '/about', icon: Info },
 ];
+
+const hiddenSidebarGroupIds = new Set([
+  'grp_cost_data',
+  'grp_drawings',
+  'grp_reality',
+  'grp_coordination',
+  'grp_change',
+  'grp_records',
+  'grp_site',
+  'grp_safety',
+  'grp_esg',
+  'grp_communication',
+  'grp_documents',
+  'grp_real_estate',
+  'grp_finance',
+  'grp_controls_bi',
+  'grp_rate_buildup',
+  'grp_estimating_ai',
+]);
+
+const hiddenSidebarRoutes = new Set([
+  '/cases',
+  '/quantities',
+  '/regional-exchange',
+  '/methodologies',
+  '/match-elements',
+  '/schedule-advanced',
+  '/portfolio',
+  '/portfolio/capacity',
+  '/portfolio/leveling',
+  '/payment-clock',
+  '/tax-withholding',
+  '/design-options',
+  '/certified-payroll',
+  '/assets',
+  '/prefab',
+  '/validation',
+  '/compliance/builder',
+  '/construction-control',
+  '/review-authority',
+  '/defects-liability',
+]);
+
+const sidebarNavGroups = navGroups
+  .filter((group) => !hiddenSidebarGroupIds.has(group.id))
+  .map((group) => ({
+    ...group,
+    items: group.items.filter((item) => !hiddenSidebarRoutes.has(item.to)),
+  }))
+  .filter((group) => group.items.length > 0);
 
 /** Flat lookup of every NavItem in the sidebar, keyed by `to`. The
  *  Pinned section uses this to resolve a stored route string into a
@@ -100,7 +146,7 @@ const adminGridItems: NavItem[] = [
  *  the source-of-truth list. */
 const ALL_NAV_ITEMS: Record<string, NavItem> = (() => {
   const map: Record<string, NavItem> = {};
-  for (const group of navGroups) for (const item of group.items) map[item.to] = item;
+  for (const group of sidebarNavGroups) for (const item of group.items) map[item.to] = item;
   for (const item of adminGridItems) map[item.to] = item;
   return map;
 })();
@@ -112,7 +158,7 @@ const ALL_NAV_ITEMS: Record<string, NavItem> = (() => {
  *  auto-expands only if the active route is one of the static rows. */
 const GROUP_ID_BY_ROUTE: Record<string, string> = (() => {
   const map: Record<string, string> = {};
-  for (const group of navGroups) for (const item of group.items) map[item.to] = group.id;
+  for (const group of sidebarNavGroups) for (const item of group.items) map[item.to] = group.id;
   return map;
 })();
 
@@ -501,7 +547,7 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>(() => {
     const stored = readCollapsedState();
     const initial: Record<string, boolean> = {};
-    for (const group of navGroups) {
+    for (const group of sidebarNavGroups) {
       initial[group.id] = stored[group.id] ?? !group.defaultOpen;
     }
     return initial;
@@ -582,31 +628,6 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
     ? roleVisibleAdminGridItems
     : roleVisibleAdminGridItems.filter((item) => !hiddenModules.includes(item.to));
 
-  // "Edit menu" action tile — fills the slot the Audit Log tile vacated when
-  // it moved into Settings. Clicking it opens the sidebar customiser in place
-  // (the same edit gesture whose Save / Cancel controls appear below the nav
-  // list). It is an action, not a route, so it carries `onClick` and a
-  // non-routable `to` sentinel, and it is dropped in edit mode (you are
-  // already editing). Slotted just before the About tile so the grid reads
-  // Settings · Users · Edit menu · About.
-  const editMenuGridItem: AdminGridItem = {
-    labelKey: 'sidebar.edit_menu',
-    to: '__edit_menu__',
-    icon: Pencil,
-    onClick: enterEditMode,
-  };
-  const adminGridWithEdit: AdminGridItem[] = useMemo(() => {
-    if (editMode) return visibleAdminGridItems;
-    const aboutIdx = visibleAdminGridItems.findIndex((item) => item.to === '/about');
-    if (aboutIdx === -1) return [...visibleAdminGridItems, editMenuGridItem];
-    return [
-      ...visibleAdminGridItems.slice(0, aboutIdx),
-      editMenuGridItem,
-      ...visibleAdminGridItems.slice(aboutIdx),
-    ];
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [editMode, visibleAdminGridItems, enterEditMode]);
-
   // Module counter shown at the foot of the nav (before the "Add module"
   // tile): how many module rows are visible in the menu right now versus how
   // many the platform offers this user. "Total" counts every leaf menu row
@@ -615,11 +636,11 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
   // it is currently switched on or hidden. "Shown" applies the same normal-mode
   // visibility filter the nav render uses, so the pair updates live as modules
   // are enabled/disabled or hidden/shown via Edit menu. It intentionally
-  // mirrors the predicate in the `navGroups.map` below; keep the two in step.
+  // mirrors the predicate in the `sidebarNavGroups.map` below; keep the two in step.
   const moduleCounts = useMemo(() => {
     let total = 0;
     let shown = 0;
-    for (const group of navGroups) {
+    for (const group of sidebarNavGroups) {
       const groupHidden = hiddenGroups.includes(group.id);
       const groupHiddenInSimple = Boolean(group.hideInSimple) && !isAdvanced;
       const dynamicItems = getModuleNavItems(group.dynamicGroupKey ?? group.id).map((mi) => ({
@@ -689,7 +710,7 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
       // Translate legacy tour group ids to the current redesigned ids.
       const groupId = LEGACY_GROUP_ID_ALIASES[raw] ?? raw;
       setCollapsed((prev) => ({ ...prev, [groupId]: false }));
-      const group = navGroups.find((g) => g.id === groupId);
+      const group = sidebarNavGroups.find((g) => g.id === groupId);
       if (group?.hideInSimple && useViewModeStore.getState().mode !== 'advanced') {
         setViewMode('advanced');
       }
@@ -1042,7 +1063,7 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
             reordering. Each row is only annotated: needed → sequence
             number; not needed → smaller + greyed; unconstrained → as
             default. Focus OFF / no profile → every row is default. */}
-        {navGroups.map((group) => {
+        {sidebarNavGroups.map((group) => {
           // Hide entire group in simple mode if flagged
           if (group.hideInSimple && !isAdvanced) return null;
 
@@ -1206,9 +1227,8 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
         {/* Normal-mode restore chip: a single "{N} hidden — show" control that
              reopens the editor so hidden items can be switched back on. The
              Save / Cancel controls for edit mode are NOT here - they live in a
-             pinned bar directly beneath the "Edit menu" tile below (see the
-             admin grid), so the user always finds them without scrolling to
-             the end of the module list. */}
+             pinned bar at the bottom of the sidebar, so the user always finds
+             them without scrolling to the end of the module list. */}
         {!iconified && !editMode && hiddenModules.length + hiddenGroups.length > 0 && (
           <div className="pt-3 pb-1 px-3">
             <button
@@ -1233,7 +1253,7 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
              offers in total. Updates automatically as modules are enabled /
              disabled or hidden / shown. Iconified mode shows a compact
              "shown/total" so the number is never lost. */}
-        <div className={clsx('pt-2 pb-0.5', iconified ? 'px-1' : 'px-3')}>
+        <div className={clsx('pt-2 pb-0.5 hidden', iconified ? 'px-1' : 'px-3')}>
           <div
             className={clsx(
               'flex items-center justify-center rounded-lg bg-surface-secondary/40 text-content-secondary',
@@ -1288,7 +1308,7 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
              behaves identically. Dropped in edit mode, where the Save / Cancel
              bar has already taken over. */}
         {!editMode && (
-          <div className={clsx('pt-1.5 pb-0.5', iconified ? 'px-1 flex justify-center' : 'px-3')}>
+          <div className={clsx('pt-1.5 pb-0.5 hidden', iconified ? 'px-1 flex justify-center' : 'px-3')}>
             <button
               type="button"
               onClick={enterEditMode}
@@ -1315,7 +1335,7 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
              contributors a clearer first step. When iconified, shrinks
              to a centred icon-only square — the dashed border still
              signals "add something". */}
-        <div className={clsx('pt-2 pb-1', iconified ? 'px-0 flex justify-center' : 'px-3')}>
+        <div className={clsx('pt-2 pb-1 hidden', iconified ? 'px-0 flex justify-center' : 'px-3')}>
           <NavLink
             to="/modules/developer-guide"
             onClick={onClose}
@@ -1360,7 +1380,7 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
           )}
         />
         <AdminGrid
-          items={adminGridWithEdit}
+          items={visibleAdminGridItems}
           activeRoute={activeRoute}
           iconified={iconified}
           onNavigate={onClose}
@@ -1369,8 +1389,8 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
           onToggleHidden={toggleItemHidden}
         />
 
-        {/* Menu-editor action bar - pinned directly beneath the "Edit menu"
-            tile so Save / Cancel stay in view the whole time the user is
+        {/* Menu-editor action bar - pinned to the bottom of the sidebar so
+            Save / Cancel stay in view the whole time the user is
             editing, instead of being buried at the end of the scrolling
             module list where they were easy to miss. Expanded sidebar only;
             iconified mode has no room and the editor needs the labels. */}
