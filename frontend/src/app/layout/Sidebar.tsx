@@ -112,11 +112,14 @@ const hiddenSidebarGroupIds = new Set([
 
 const hiddenSidebarRoutes = new Set([
   '/cases',
+  '/takeoff?tab=measurements',
   '/quantities',
   '/dwg-takeoff',
   '/regional-exchange',
   '/methodologies',
   '/match-elements',
+  '/module-builder',
+  '/pipelines',
   '/schedule-advanced',
   '/portfolio',
   '/portfolio/capacity',

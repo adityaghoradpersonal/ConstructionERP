@@ -483,7 +483,7 @@ export function Header({ title, onMenuClick }: HeaderProps) {
         {/* Building a module is something you do from wherever you noticed the
             platform was missing one, so it lives here rather than in the
             sidebar. Renders nothing for anyone who may not install one. */}
-        <ModuleBuilderButton />
+        <ModuleBuilderButton className="hidden" />
         <HelpMenu />
 
         {/* Hairline divider between Zone 3 and Zone 4. */}
