@@ -95,6 +95,7 @@ const hiddenSidebarGroupIds = new Set([
   'grp_drawings',
   'grp_reality',
   'grp_coordination',
+  'grp_estimate_detail',
   'grp_change',
   'grp_records',
   'grp_site',
@@ -112,6 +113,7 @@ const hiddenSidebarGroupIds = new Set([
 const hiddenSidebarRoutes = new Set([
   '/cases',
   '/quantities',
+  '/dwg-takeoff',
   '/regional-exchange',
   '/methodologies',
   '/match-elements',
